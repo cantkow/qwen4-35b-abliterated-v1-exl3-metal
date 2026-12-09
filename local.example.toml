@@ -1,0 +1,26 @@
+# Copy to local.toml (git-ignored) and adjust for this Mac.
+
+[model]
+# Optional pre-staged local directories (leave empty to download pinned HF snapshots):
+# model_dir = "/path/to/Qwen4-35B-A3B-Abliterated-v1-EXL3-4bpw"
+# drafter_dir = "/path/to/Qwen4-35B-A3B-Dflash2"
+
+[engine]
+# Optional local TensorFold checkout or prebuilt binary:
+# tensorfold_src = "/path/to/TensorFold"
+# zig = "/path/to/zig-0.17.0/zig"
+# binary = "/path/to/tensorfold-native"
+# lib_dir = "/path/to/lib"
+
+[local]
+host = "0.0.0.0"
+port = 8888
+
+[serve]
+# Default: 262K x 2 streams, RadixArk DFlash2, BF16 vision, OTF Q8 decode backbone.
+# Set drafter = "mtp" for zero-extra-download built-in BF16 MTP drafting.
+# Set context = 1048576 and parallel = 1 for native 1M context.
+context = 262144
+parallel = 2
+drafter = "radixark"
+prompt_cache_gib = 16.0

@@ -1,0 +1,62 @@
+# Recipe defaults. `local.toml` next to this file overrides them for this Mac (copy local.example.toml);
+# an upper-case environment variable overrides both (e.g. DRAFTER=mtp CONTEXT=1048576 PARALLEL=1 python3 -m mac up).
+
+[model]
+# Norm-preserving 2D biprojected abliteration (L11..L39, 87 modified tensors) + EXL3 4.00 bpw (mul1, fresh 65K
+# Hessians) quantization of Qwen/Qwen4-35B-A3B (41.95 GiB / 45.05 GB on disk): 4-domain KL 0.05305 (+0.0048 over
+# untouched EXL3 4bpw), 4.7% off / 2.5% <think> Brutal Sweep refusal, 0.0% / 0.9% benign false-refusal, verbatim BF16
+# backbone/vision/MTP, host-mmap'd FP8 E4M3 PLE.
+repo = "BobClawblaw/Qwen4-35B-A3B-Abliterated-v1-EXL3-4bpw"
+revision = "913e4b7b8c818742fcc152c3e072f8e866bf2310"
+served_name = "Qwen4-35B-A3B-Abliterated-v1-EXL3-4bpw"
+model_dir = ""                   # optional pre-staged checkpoint directory; empty downloads the pinned HF snapshot
+
+# External block-8 DFlash2 speculative drafters (754 MiB BF16, prepared OTF Q8 at runtime).
+# Unused when serve.drafter = "mtp" (uses the checkpoint's built-in lossless BF16 MTP head with zero extra download).
+# Speculative rejection sampling guarantees bit-exact target outputs (4/4 verified).
+radixark_drafter_repo = "RadixArk/Qwen4-35B-A3B-Dflash2"
+radixark_drafter_revision = "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7"
+blackfrost_drafter_repo = "Blackfrost-AI/Cyber-Frost-35B-DFlash2"
+blackfrost_drafter_revision = "964e316ea4fdbb78079a37c7d0b998917edbba9d"
+drafter_repo = ""
+drafter_revision = ""
+drafter_dir = ""                 # optional pre-staged drafter directory; empty uses pinned HF snapshot
+
+[engine]
+# Native Apple Silicon Metal 4 NAX Qwen4-35B-A3B EXL3 + gu_fused + OTF Q8 decode backbone + DFlash2 + Vision.
+tensorfold_repo = "https://github.com/BobClawblaw/TensorFold.git"
+tensorfold_branch = "feat/qwen4-metal4-unified"
+tensorfold_sha = "d9e384fb6eb9bee2bde4674305dedabf1af104c2"
+tensorfold_src = ""              # optional local TensorFold checkout; `build` adds a detached worktree under tf_cache
+zig = "~/.local/zig-0.17.0/zig"  # Zig 0.17.0 (.zig-version in the checkout); falls back to `zig` on PATH
+binary = ""                      # optional prebuilt tensorfold-native to serve with instead of the pinned build
+lib_dir = ""                     # optional dir with prebuilt libtfgrammar.dylib / libturbojpeg.0.dylib / libwebpdecoder.3.dylib
+build_grammar = true             # build pinned xgrammar v0.2.8 -> ../lib/libtfgrammar.dylib for JSON Schema / regex / tools
+build_codecs = true              # when vision=true, build pinned libjpeg-turbo 3.1.4.1 & libwebp 1.6.0 into ../lib if missing
+
+[local]
+host = "0.0.0.0"
+port = 8888
+hf_cache = "~/.cache/huggingface"
+tf_cache = "~/.cache/tensorfold-qwen4-35b-abliterated-v1-exl3-metal"
+
+[serve]
+profile = "chat"                 # chat (speculative drafts) | reference (--no-drafts, plain target decode)
+vision = true                    # load the verbatim BF16 27-layer Qwen-VL vision tower (--vision, up to 4 images/req)
+vision_urls = true               # allow fetching public HTTPS image URLs (loopback/HTTP blocked)
+context = 262144                 # full 256K BF16 KV context (supports up to 1,048,576 natively)
+parallel = 2                     # 2 concurrent streams by default (use 1 on 64 GB Macs if desired)
+drafts = true                    # enable speculative decoding
+drafter = "radixark"             # radixark (default DFlash2, alias: dflash2) | blackfrost (cyber DFlash2) | mtp | none
+thinking = false                 # off by default; requests or THINKING=true can enable reasoning_content
+instruct_sampling = "card"       # card (Qwen4 model-card defaults incl. presence_penalty=1.5 when thinking off) | off
+max_tokens = 32768
+temperature = ""                 # "" lets clients or instruct-sampling choose; set "0" to force greedy default
+prompt_cache_gib = 16.0          # in-memory prefix cache budget (GiB)
+keep_warm = 86400                # keep Metal buffers wired for 24h between requests
+loop_guard = false
+dashboard = false
+api_key = ""
+extra_args = ""
+extra_env = "TF_QWEN4_Q8_BACKBONE=1"  # OTF group-64 Q8 decode backbone (+50% plain decode, 4/4 exact speculative parity)
+min_ram_gib = 64                 # Apple Silicon unified memory floor (set 0 to bypass check)
