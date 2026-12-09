@@ -19,7 +19,7 @@ class RecipeConfigTests(unittest.TestCase):
         self.assertIn("--vision-urls", args)
         self.assertIn("--drafter", args)
         self.assertIn("--instruct-sampling", args)
-        self.assertEqual(args[args.index("--context") + 1], "262144")
+        self.assertEqual(args[args.index("--context") + 1], "1048576")
 
     def test_mtp_drafter_omits_external_drafter_flag(self) -> None:
         s = config.load(environ={"DRAFTER": "mtp"})

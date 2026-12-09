@@ -44,8 +44,8 @@ tf_cache = "~/.cache/tensorfold-qwen4-35b-abliterated-v1-exl3-metal"
 profile = "chat"                 # chat (speculative drafts) | reference (--no-drafts, plain target decode)
 vision = true                    # load the verbatim BF16 27-layer Qwen-VL vision tower (--vision, up to 4 images/req)
 vision_urls = true               # allow fetching public HTTPS image URLs (loopback/HTTP blocked)
-context = 262144                 # full 256K BF16 KV context (supports up to 1,048,576 natively)
-parallel = 2                     # 2 concurrent streams by default (use 1 on 64 GB Macs if desired)
+context = 1048576                # native 1M BF16 KV context (~20.6 GiB per 1M stream; lower to 262144 on 64 GB Macs)
+parallel = 2                     # 2 concurrent 1M streams by default (use PARALLEL=1 CONTEXT=262144 on 64 GB Macs)
 drafts = true                    # enable speculative decoding
 drafter = "radixark"             # radixark (default DFlash2, alias: dflash2) | blackfrost (cyber DFlash2) | mtp | none
 thinking = false                 # off by default; requests or THINKING=true can enable reasoning_content

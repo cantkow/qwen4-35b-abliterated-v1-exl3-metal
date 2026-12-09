@@ -65,7 +65,7 @@ class Settings:
     profile: str = "chat"
     vision: bool = True
     vision_urls: bool = True
-    context: int = 262144
+    context: int = 1048576
     parallel: int = 2
     drafts: bool = True
     drafter: str = "radixark"

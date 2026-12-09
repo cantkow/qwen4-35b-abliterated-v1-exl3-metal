@@ -17,10 +17,10 @@ host = "0.0.0.0"
 port = 8888
 
 [serve]
-# Default: 262K x 2 streams, RadixArk DFlash2, BF16 vision, OTF Q8 decode backbone.
+# Default: native 1M (1,048,576) x 2 streams, RadixArk DFlash2, BF16 vision, OTF Q8 decode backbone.
 # Set drafter = "mtp" for zero-extra-download built-in BF16 MTP drafting.
-# Set context = 1048576 and parallel = 1 for native 1M context.
-context = 262144
+# On 64 GB Macs, lower to context = 262144, parallel = 1, prompt_cache_gib = 8.0.
+context = 1048576
 parallel = 2
 drafter = "radixark"
 prompt_cache_gib = 16.0
